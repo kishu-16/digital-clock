@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 30px;
+      text-align: center;
+      color: #0ff;
+      text-shadow: 0 0 8px #0ff, 0 0 16px #0ff, 0 0 32px #0ff;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    .clock-container {
+      text-align: center;
+      padding: 40px;
+      border-radius: 20px;
+      transition: box-shadow 0.3s, background 0.3s;
+    }
+
+    /* Glowing Frame with inner shadow */
+    .clock-frame {
+      border: 3px solid #fff;
+      border-radius: 50px; /* Capsule shape */
+      padding: 30px 80px;
+      display: inline-block;
+      transition: box-shadow 0.3s;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.1), 0 0 15px #fff, 0 0 30px #fff, 0 0 50px #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Glass/Reflection overlay */
+    .clock-frame::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    .clock {
+      font-size: 4rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      display: block;
+      position: relative;
+      z-index: 1;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    .date {
+      font-size: 1.5rem;
+      font-weight: 500;
+      opacity: 0.8;
+      position: relative;
+      z-index: 1;
+      transition: color 0.3s;
+    }
+
+    /* Light Theme */
+    body.light {
+      background: #eaeaea;
+      color: #222;
+    }
+    .light .clock-container {
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    .light .clock-frame {
+      border: 2px solid #fff;
+      box-shadow: inset 0 0 10px rgba(255,255,255,0.05), 0 0 10px #fff, 0 0 20px #fff;
+    }
+    .light .clock { color: #222; text-shadow: none; }
+    .light .date { color: #333; }
+    .light h1 { color: #222; text-shadow: none; }
+
+    /* Dark Theme */
+    body.dark {
+      background: #121212;
+      color: #f9f9f9;
+    }
+    .dark .clock-container { box-shadow: 0 0 20px rgba(255,255,255,0.1); }
+    .dark .date { color: #bbb; }
+    .dark h1 { color: #0ff; text-shadow: 0 0 8px #0ff, 0 0 16px #0ff, 0 0 32px #0ff; }
+
+    /* Neon Glow Colors for Clock & Frame */
+    .neon-cyan { color: #0ff; text-shadow: 0 0 8px #0ff, 0 0 16px #0ff, 0 0 32px #0ff; }
+    .frame-cyan { box-shadow: inset 0 0 20px rgba(0,255,255,0.2), 0 0 15px #0ff, 0 0 30px #0ff, 0 0 50px #0ff; }
+
+    .neon-pink { color: #ff00ff; text-shadow: 0 0 8px #ff00ff, 0 0 16px #ff00ff, 0 0 32px #ff00ff; }
+    .frame-pink { box-shadow: inset 0 0 20px rgba(255,0,255,0.2), 0 0 15px #ff00ff, 0 0 30px #ff00ff, 0 0 50px #ff00ff; }
+
+    .neon-green { color: #0f0; text-shadow: 0 0 8px #0f0, 0 0 16px #0f0, 0 0 32px #0f0; }
+    .frame-green { box-shadow: inset 0 0 20px rgba(0,255,0,0.2), 0 0 15px #0f0, 0 0 30px #0f0, 0 0 50px #0f0; }
+
+    .neon-purple { color: #8000ff; text-shadow: 0 0 8px #8000ff, 0 0 16px #8000ff, 0 0 32px #8000ff; }
+    .frame-purple { box-shadow: inset 0 0 20px rgba(128,0,255,0.2), 0 0 15px #8000ff, 0 0 30px #8000ff, 0 0 50px #8000ff; }
+
+    /* Buttons */
+    .theme-toggle, .color-toggle {
+      position: absolute;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+    .theme-toggle { top: 20px; right: 20px; }
+    .color-toggle { top: 60px; right: 20px; }
+
+    .light .theme-toggle, .light .color-toggle { background: #333; color: #fff; }
+    .dark .theme-toggle, .dark .color-toggle { background: #fff; color: #333; }
+
+  </style>
+</head>
+<body class="light">
+
+  <h1>Digital Clock</h1>
+
+  <button class="theme-toggle">🌙 Dark Mode</button>
+  <button class="color-toggle">Change Neon Color</button>
+
+  <div class="clock-container">
+    <div class="clock-frame frame-cyan" id="clock-frame">
+      <div class="clock neon-cyan" id="clock">00:00:00 AM</div>
+      <div class="date" id="date">Monday, August 27, 2025</div>
+    </div>
+  </div>
+
+  <script>
+    // Update clock & date
+    function updateClock() {
+      const clock = document.getElementById("clock");
+      const dateEl = document.getElementById("date");
+      const now = new Date();
+
+      let hours = now.getHours();
+      let minutes = String(now.getMinutes()).padStart(2, "0");
+      let seconds = String(now.getSeconds()).padStart(2, "0");
+      let ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      hours = String(hours).padStart(2, "0");
+
+      clock.textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      dateEl.textContent = now.toLocaleDateString("en-US", options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Theme Toggle
+    const toggleBtn = document.querySelector(".theme-toggle");
+    const body = document.body;
+
+    toggleBtn.addEventListener("click", () => {
+      body.classList.toggle("dark");
+      body.classList.toggle("light");
+
+      if (body.classList.contains("dark")) {
+        toggleBtn.textContent = "☀️ Light Mode";
+      } else {
+        toggleBtn.textContent = "🌙 Dark Mode";
+      }
+    });
+
+    // Neon Color Toggle
+    const colorBtn = document.querySelector(".color-toggle");
+    const neonColors = ["cyan", "pink", "green", "purple"];
+    let colorIndex = 0;
+
+    colorBtn.addEventListener("click", () => {
+      const clock = document.getElementById("clock");
+      const frame = document.getElementById("clock-frame");
+
+      neonColors.forEach(color => {
+        clock.classList.remove(`neon-${color}`);
+        frame.classList.remove(`frame-${color}`);
+      });
+
+      colorIndex = (colorIndex + 1) % neonColors.length;
+      clock.classList.add(`neon-${neonColors[colorIndex]}`);
+      frame.classList.add(`frame-${neonColors[colorIndex]}`);
+    });
+  </script>
+</body>
+</html>
